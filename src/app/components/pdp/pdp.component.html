@@ -1,0 +1,145 @@
+<div class="container py-4" *ngIf="!loading">
+
+  <div class="row g-4">
+
+    <!-- ✅ LEFT : GALLERY -->
+    <div class="col-lg-6">
+      <div class="gallery-card p-3 bg-white shadow-sm">
+
+        <div class="main-img-wrap">
+          <img [src]="selectedImage" class="main-img" />
+        </div>
+
+        <!-- thumbnails -->
+        <div class="thumbs mt-3">
+          <img *ngFor="let img of product.images"
+               [src]="img"
+               (click)="selectedImage = img"
+               class="thumb"
+               [class.active]="selectedImage === img" />
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ✅ RIGHT : PRODUCT INFO -->
+    <div class="col-lg-6">
+
+      <!-- Product Info -->
+      <div class="info-card bg-white shadow-sm p-4">
+
+        <!-- Brand + Rating -->
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <span class="brand">{{ product.brand }}</span>
+            <h2 class="title mt-1">{{ product.title }}</h2>
+          </div>
+
+          <div class="rating-box">
+            ⭐ 4.5
+            <span class="muted">(2.1k)</span>
+          </div>
+        </div>
+
+        <!-- Price section -->
+        <div class="price-box mt-3">
+          <div class="price">₹{{ finalPrice }}</div>
+          <div class="muted">Inclusive of all taxes</div>
+          <div class="offer mt-1">🔥 Extra 10% off on prepaid</div>
+        </div>
+
+        <hr />
+
+        <!-- Variant selector -->
+        <div class="mb-3">
+          <h6 class="section-title">Select Variant</h6>
+
+          <div class="variant-grid">
+            <button type="button"
+                    class="variant-pill"
+                    *ngFor="let v of variants"
+                    (click)="pickVariant(v)"
+                    [class.active]="selectedVariant === v">
+              {{ v.color }} / {{ v.size }}
+              <span class="muted small d-block">
+                +₹{{ v.priceDelta }} • Stock {{ v.stock }}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stock status -->
+        <div *ngIf="selectedVariant"
+             class="stock-alert"
+             [class.in]="inStock"
+             [class.out]="!inStock">
+          <span class="dot"></span>
+          {{ inStock ? 'Available in stock' : 'Out of stock for this variant' }}
+        </div>
+
+        <!-- Description -->
+        <div class="mt-4">
+          <h6 class="section-title">Product Details</h6>
+          <p class="desc">{{ product.description }}</p>
+        </div>
+      </div>
+
+      <!-- ✅ BUY BOX -->
+      <div class="buybox bg-white shadow-sm p-4 mt-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="buy-price">₹{{ finalPrice }}</div>
+            <div class="muted small">Free delivery by tomorrow</div>
+          </div>
+
+          <span class="badge rounded-pill"
+                [class.bg-success]="selectedVariant && inStock"
+                [class.bg-secondary]="!selectedVariant"
+                [class.bg-danger]="selectedVariant && !inStock">
+            {{ !selectedVariant ? 'Select Variant' : (inStock ? 'In Stock' : 'Out') }}
+          </span>
+        </div>
+
+        <!-- ✅ ADD TO CART / QTY STEPPER -->
+        <div class="mt-3">
+
+          <!-- If NOT in cart -->
+          <button *ngIf="cartQtyForSelectedVariant === 0"
+                  class="btn btn-dark w-100 rounded-pill py-2"
+                  [disabled]="!selectedVariant || !inStock || addingToCart"
+                  (click)="addToCart()">
+
+            <ng-container *ngIf="!addingToCart; else loadingTpl">
+              Add to Cart
+            </ng-container>
+
+            <ng-template #loadingTpl>Adding...</ng-template>
+          </button>
+
+          <!-- If in cart => qty stepper -->
+          <div *ngIf="cartQtyForSelectedVariant > 0"
+               class="qty-box w-100">
+            <button class="qty-btn" (click)="decreaseQtyFromPdp()">−</button>
+
+            <span class="qty-num">{{ cartQtyForSelectedVariant }}</span>
+
+            <button class="qty-btn"
+                    [disabled]="cartQtyForSelectedVariant >= (selectedVariant?.stock || 0)"
+                    (click)="increaseQtyFromPdp()">+</button>
+          </div>
+
+        </div>
+
+        <button class="btn btn-outline-dark w-100 rounded-pill py-2 mt-2"
+                routerLink="/cart">
+          Go to Cart
+        </button>
+
+        <div class="trust mt-3">
+          ✅ Secure Payment • ✅ Easy Returns • ✅ Genuine Products
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
